@@ -2885,7 +2885,8 @@ DisplayError SDMDisplay::GetSupportedDisplayRefreshRates(
       DLOGE("Failed to get config group for config index: %u", config.first);
       return kErrorNotSupported;
     }
-    if (active_config_group == config_group) {
+    if (active_config_group == config_group &&
+        (type_ != kPluggable || config.first == active_config)) {
       DisplayConfigVariableInfo const &config_info = config.second;
       supported_refresh_rates->push_back(config_info.fps);
     }
@@ -3385,6 +3386,10 @@ bool SDMDisplay::IsSameGroup(Config config_id1, Config config_id2) {
       (variable_config2 == variable_config_map_.end())) {
     DLOGE("Invalid config: %u, %u", config_id1, config_id2);
     return false;
+  }
+
+  if (type_ == kPluggable) {
+    return config_id1 == config_id2;
   }
 
   DisplayConfigVariableInfo config_info1 = variable_config1->second;
